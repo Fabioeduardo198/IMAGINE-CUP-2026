@@ -1,0 +1,57 @@
+graph TD
+    %% Atores e Hardware
+    User((Usuário))
+    ESP32[Câmera ESP32]
+    DB[(Banco de Dados SQLite)]
+    
+    %% Frontend
+    subgraph Frontend_HTML_JS [Navegador / Interface]
+        Start[1. Comando de Voz / Clique]
+        AudioSeq[10. Sequência de Áudio Robusta]
+        MicLoop[11. Loop Hands-Free]
+    end
+
+    %% Backend
+    subgraph Backend_Python_Flask [Servidor Python]
+        ReqImg[2. Solicita Captura]
+        SaveImg[3. Salva Imagem Local]
+        
+        %% Bloco de Inteligência Artificial
+        subgraph IAs [Processamento Inteligente]
+            GPT_V[4a. GPT-4o Vision - Perigos Ambientais]
+            Azure[4b. Azure OCR + Face]
+        end
+        
+        Logic[5. Lógica de Perigo Crítico]
+        GenText[6. Resumo Bilíngue PT/EN]
+        GenAudio[7. Geração de Áudios Separados]
+        SaveDB[8. Salvar Histórico]
+        Response[9. Resposta JSON]
+    end
+
+    %% Fluxo
+    User -- "Tirar próxima foto" --> Start
+    Start -- "/analisar" --> ReqImg
+    ReqImg -- "GET Request" --> ESP32
+    ESP32 -- "Retorna JPG" --> SaveImg
+    
+    SaveImg --> GPT_V
+    SaveImg --> Azure
+    
+    GPT_V -- "Lista: Quinas, Fumaça, Facas..." --> Logic
+    
+    Logic -- "Status: Crítico (Alarme) / Normal" --> GenText
+    
+    GenText -- "Texto PT + Texto EN" --> GenAudio
+    GenAudio -- "Cria audio_pt.wav + audio_en.wav" --> Response
+    
+    GenText --> SaveDB
+    SaveDB --> DB
+    
+    Response -- "URLs + Status Alerta" --> AudioSeq
+    
+    %% Lógica de Reprodução
+    AudioSeq -- "Se Crítico: Toca Sirene" --> AudioSeq
+    AudioSeq -- "Toca PT -> Toca EN" --> MicLoop
+    
+    MicLoop -- "Bip -> Abre Microfone" --> User
